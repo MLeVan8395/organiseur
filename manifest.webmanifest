@@ -1,0 +1,16 @@
+{
+  "name": "Organiseur de travail – Musiques actuelles et jazz",
+  "short_name": "Organiseur",
+  "description": "Projets, objectifs mesurables, séances chronométrées et suivi des progrès pour le travail personnel.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf7",
+  "theme_color": "#1f3a5f",
+  "icons": [
+    {"src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

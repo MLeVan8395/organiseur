@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organiseur de travail</title>
+<meta name="description" content="Organiser son travail personnel en musiques actuelles et jazz : projets, objectifs mesurables, séances chronométrées et suivi des progrès.">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<style>
+:root{color-scheme:light;--bg:#fbfaf7;--card:#fff;--ink:#17202e;--mut:#5a6476;--line:#e2ded4;--band:#1f3a5f;--acc:#d9480f;--sun:#ffd166;--ok:#2b7a4b;--soft:#f1eee6}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1522;--card:#172133;--ink:#eef1f6;--mut:#9da7ba;--line:#2a3650;--band:#0a1220;--acc:#ff8a4c;--ok:#6fd19a;--soft:#1c2840}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1522;--card:#172133;--ink:#eef1f6;--mut:#9da7ba;--line:#2a3650;--band:#0a1220;--acc:#ff8a4c;--ok:#6fd19a;--soft:#1c2840}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--soft);font-weight:600}
+button.go{background:var(--acc);color:#fff}
+button.sm{min-height:36px;padding:0 12px;font-size:15px}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--card);min-height:44px}
+textarea{min-height:90px;width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.mut{color:var(--mut)}.sm-t{font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.grid{display:grid;gap:12px}
+.g2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;background:var(--soft);color:var(--mut)}
+.pill.pj{background:var(--sun);color:#3a2a00}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:5px}
+label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
+label.f span{font-weight:400}
+.hid{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:16px 0 0}
+header h1{font-size:clamp(26px,5vw,38px)}
+header p{margin:2px 0 10px;color:#c8d3e6}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#c8d3e6;text-decoration:none;padding:11px 13px;font-weight:600;border-radius:10px 10px 0 0;font-size:15px}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{padding:20px 0 40px}
+section.v{display:none}section.v.on{display:block}
+footer{padding:20px 0 40px;font-size:13px}
+</style>
+<header><div class="wrap">
+ <h1>Organiseur de travail</h1>
+ <p>Musiques actuelles et jazz · un projet, des objectifs, une séance à la fois</p>
+ <nav id="nav">
+  <a href="#accueil" data-v="accueil">Accueil</a>
+  <a href="#seance" data-v="seance">Séance</a>
+  <a href="#objectifs" data-v="objectifs">Mes objectifs</a>
+  <a href="#suivi" data-v="suivi">Suivi</a>
+  <a href="#methode" data-v="methode">Bien travailler</a>
+  <a href="#prof" data-v="prof">Espace prof</a>
+  <a href="#partager" data-v="partager">Partager</a>
+  <a href="#reglages" data-v="reglages">Réglages</a>
+ </nav>
+</div></header>
+
+<main class="wrap">
+
+<style>
+.hero{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-bottom:16px}
+.big{font-size:clamp(44px,10vw,72px);font-weight:800;line-height:1}
+.next{background:var(--band);color:#fff;border-radius:16px;padding:18px}
+.next .pill{background:var(--sun);color:#3a2a00}
+.durs{display:flex;gap:6px;flex-wrap:wrap}
+.durs button.on{background:var(--ink);color:var(--bg)}
+.ob{display:grid;gap:6px}
+.ob h3{font-size:18px}
+</style>
+<section class="v" id="v-accueil">
+ <div class="hero">
+  <div class="next" id="acNext"></div>
+  <div class="card grid">
+   <h2>Séance du jour</h2>
+   <p class="mut sm-t" style="margin:0">Combien de temps as-tu aujourd'hui ? L'appli choisit les objectifs les plus urgents.</p>
+   <div class="durs" id="acDurs"></div>
+   <button class="go" id="acGo">Préparer ma séance</button>
+   <p class="mut sm-t" id="acStreak" style="margin:0"></p>
+  </div>
+ </div>
+ <h2 style="font-size:24px;margin:8px 0 10px">Mes objectifs prioritaires</h2>
+ <div class="g2" id="acObs"></div>
+</section>
+
+<style>
+.plan{display:grid;gap:8px;margin:12px 0}
+.plan .card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px}
+.steps{display:flex;gap:5px;margin-bottom:12px}.steps div{flex:1;height:8px;border-radius:4px;background:var(--line)}.steps .d{background:var(--ok)}.steps .c{background:var(--acc)}
+.blk{display:grid;gap:12px}
+.blk h2{font-size:clamp(26px,5vw,36px)}
+.why{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.why div{background:var(--soft);border-radius:12px;padding:12px}
+.why b{display:block;font-size:13px;color:var(--mut);margin-bottom:2px}
+.timer{font-weight:800;font-size:clamp(60px,15vw,110px);line-height:1;font-variant-numeric:tabular-nums}
+.et{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.et li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:var(--soft);border-radius:10px;padding:8px 10px}
+.et input{width:22px;height:22px;min-height:0;margin-top:2px}
+.metro{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:8px 10px}
+.metro b{font-size:22px;min-width:3em;text-align:center}
+.metro button{background:var(--card)}
+.beat{width:16px;height:16px;border-radius:50%;background:var(--line)}.beat.hit{background:var(--acc)}
+.fb button.on{background:var(--ok);color:#fff}
+.done{background:var(--ok);color:#fff;border-radius:16px;padding:20px}
+</style>
+<section class="v" id="v-seance"><div id="se"></div></section>
+
+<style>
+.pj-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin:18px 0 8px}
+.pj-h h2{font-size:24px}
+.cat{display:grid;gap:10px}
+.cat .card{display:grid;gap:6px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg .card{max-width:560px;width:100%;max-height:90vh;overflow:auto;display:grid;gap:12px}
+</style>
+<section class="v" id="v-objectifs">
+ <div class="row"><button class="go" id="obAddPj">Nouveau projet</button><button id="obCat">Ajouter un objectif du catalogue</button><button id="obPerso">Créer mon propre objectif</button></div>
+ <div id="obList"></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi b{display:block;font-size:34px;font-weight:800;line-height:1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:420px}
+.cal div{aspect-ratio:1;border-radius:5px;background:var(--soft);font-size:11px;display:grid;place-items:center;color:var(--mut)}
+.cal .x{background:none}.cal .l1{background:#9fd6b4;color:#0b3a1f}.cal .l2{background:#4fae76;color:#fff}.cal .l3{background:var(--ok);color:#fff}.cal .t{outline:2px solid var(--acc)}
+.hb{display:flex;align-items:flex-end;gap:3px;height:56px;margin-top:6px}.hb i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:3px;opacity:.8}
+</style>
+<section class="v" id="v-suivi">
+ <div class="kpis" id="suK"></div>
+ <div class="g2">
+  <div class="card"><h2 style="font-size:20px;margin-bottom:8px">Mes 8 dernières semaines</h2><div class="cal" id="suCal"></div><p class="mut sm-t">Plus la case est foncée, plus la séance a été longue.</p></div>
+  <div class="card grid"><h2 style="font-size:20px">Bilan pour mon prof</h2><p class="mut sm-t" style="margin:0">Prépare un résumé de ton travail à montrer au prochain cours. Rien n'est envoyé : tu le copies et tu le montres ou l'envoies toi-même.</p><button class="go" id="suBilan">Préparer mon bilan</button><textarea id="suTxt" class="hid" readonly></textarea><p class="mut sm-t" id="suMsg" style="margin:0"></p></div>
+ </div>
+ <h2 style="font-size:24px;margin:20px 0 10px">Où j'en suis, objectif par objectif</h2>
+ <div class="g2" id="suObs"></div>
+</section>
+
+<style>
+.meth{display:grid;gap:12px;max-width:760px}
+.meth h3{font-size:20px;margin-bottom:4px}
+.meth p{margin:4px 0}
+</style>
+<section class="v" id="v-methode"><div class="meth">
+ <div class="card"><h3>1. Un projet, un objectif, une échéance</h3><p>On ne travaille pas « la guitare » ou « le chant » en général : on travaille pour quelque chose. Chaque objectif est rattaché à un <b>projet concret</b> (un concert, un morceau avec ton groupe, une évaluation), avec une <b>date</b> et une <b>cible mesurable</b> : un tempo, des étapes, une note. Comme ça, tu sais toujours pourquoi tu travailles et si tu avances.</p></div>
+ <div class="card"><h3>2. La régularité compte plus que la durée</h3><p>Quinze minutes par jour font plus progresser qu'une heure et demie le dimanche. Le cerveau et les doigts apprennent pendant les nuits entre les séances. Les jours chargés, fais une séance courte : elle compte.</p></div>
+ <div class="card"><h3>3. Lent et juste d'abord : la règle des trois passages propres</h3><p>Joue au tempo où tu ne fais <b>aucune</b> faute, même très lent. Quand tu réussis <b>trois fois de suite</b> sans faute, monte le métronome de 4. Si tu fais une faute, redescends. Jouer vite et faux, c'est apprendre la faute.</p></div>
+ <div class="card"><h3>4. Travailler ce qui coince, pas ce qu'on sait déjà</h3><p>Rejouer tout le morceau depuis le début, c'est agréable mais ça fait peu progresser. Isole les 2 à 4 mesures difficiles, travaille-les, puis recolle-les avec ce qui précède et ce qui suit.</p></div>
+ <div class="card"><h3>5. Toujours relier l'exercice à la musique</h3><p>Chaque exercice de l'appli te dit <b>pourquoi</b> tu le fais et <b>à quoi il servira en jouant</b>. Termine chaque séance en jouant de la musique : ton morceau, une impro, ton groupe en play-along.</p></div>
+ <div class="card"><h3>6. S'écouter</h3><p>On s'entend mal en jouant. Enregistre-toi souvent avec ton téléphone et réécoute : est-ce en place ? est-ce juste ? est-ce que ça sonne ? C'est la meilleure façon de t'évaluer seul.</p></div>
+ <div class="card"><h3>7. La FM sert à jouer</h3><p>Lecture, rythme, intervalles, accords : ce que tu apprends en FM est ce qui te permet de relever un morceau, d'improviser et de jouer en groupe. Plusieurs objectifs te renvoient vers l'Atelier FM et les applis de déchiffrage pour faire ce lien.</p></div>
+ <div class="card"><h3>Pour les parents</h3><p>Le plus utile : aider à trouver un moment fixe dans la journée, écouter de temps en temps, et encourager les efforts et la régularité plus que le résultat. L'onglet Suivi montre les jours travaillés.</p></div>
+ <div class="card"><h3>Tes données</h3><p>Pas de compte, pas d'inscription. Tout ce que tu notes reste <b>sur ton appareil</b> : rien n'est envoyé sur internet. Pour garder tes données si tu changes d'appareil, utilise la sauvegarde dans Réglages.</p></div>
+</div></section>
+
+<style>
+.pobs{display:grid;gap:8px}
+.pob{display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px}
+.pob.sel{border:2px solid var(--acc)}
+.pob .opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.qr svg{width:220px;height:220px;background:#fff;padding:8px;border-radius:10px}
+</style>
+<section class="v" id="v-prof">
+ <div class="grid" style="max-width:820px">
+  <div class="card grid">
+   <h2 style="font-size:24px">Préparer un contrat de travail pour un élève</h2>
+   <p class="mut sm-t" style="margin:0">Choisis un ou plusieurs projets et les objectifs du catalogue (ou écris-en un). L'appli fabrique un lien et un QR code : l'élève l'ouvre et retrouve tout dans son appli. Il peut ensuite ajuster et ajouter ses propres objectifs. Aucune donnée ne passe par un serveur.</p>
+   <div class="g2">
+    <label class="f">Prénom (facultatif)<input id="prNom" maxlength="30" placeholder="Il reste dans le lien seulement"></label>
+    <label class="f">Instrument<select id="prInst"></select></label>
+    <label class="f">Cycle<select id="prCyc"><option value="1">Cycle 1</option><option value="2">Cycle 2</option><option value="3">Cycle 3</option></select></label>
+   </div>
+   <div id="prPjs" class="grid"></div>
+   <button class="sm" id="prAddPj">Ajouter un autre projet</button>
+  </div>
+  <div class="card grid">
+   <div class="row" style="justify-content:space-between"><h2 style="font-size:22px">Objectifs</h2><select id="prDom"></select></div>
+   <div class="pobs" id="prObs"></div>
+   <button class="sm" id="prPerso">Écrire un objectif personnalisé</button>
+  </div>
+  <div class="card grid">
+   <button class="go" id="prGen">Fabriquer le lien pour l'élève</button>
+   <div id="prOut" class="grid hid">
+    <div class="qr" id="prQR"></div>
+    <input id="prLink" readonly>
+    <div class="row"><button id="prCopy">Copier le lien</button><span class="mut sm-t" id="prMsg"></span></div>
+    <p class="mut sm-t" style="margin:0">L'élève scanne le QR code ou ouvre le lien, puis appuie sur « Ajouter à mes objectifs ». Au cours suivant, demande-lui son bilan (onglet Suivi).</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="v" id="v-partager">
+ <div class="grid" style="max-width:640px">
+  <div class="card grid"><h2 style="font-size:22px">Ouvrir l'appli sur un autre appareil</h2><div class="qr" id="shQR"></div><input id="shLink" readonly><div class="row"><button id="shCopy">Copier le lien</button><span class="mut sm-t" id="shMsg"></span></div></div>
+  <div class="card grid"><h2 style="font-size:22px">Installer l'appli</h2><p class="mut sm-t" style="margin:0">Une fois installée, l'appli s'ouvre comme les autres applis du téléphone, même sans connexion.</p><button class="go hid" id="install">Installer l'appli</button><p class="mut sm-t" id="insTxt" style="margin:0">Sur iPhone ou iPad : bouton Partager du navigateur, puis « Sur l'écran d'accueil ». Sur Android : menu du navigateur, puis « Installer l'application ».</p></div>
+ </div>
+</section>
+
+<section class="v" id="v-reglages">
+ <div class="grid" style="max-width:640px">
+  <div class="card grid">
+   <h2 style="font-size:22px">Mon profil</h2>
+   <label class="f">Prénom (facultatif)<input id="rgNom" maxlength="30"></label>
+   <label class="f">Instrument<select id="rgInst"></select></label>
+   <label class="f">Cycle<select id="rgCyc"><option value="1">Cycle 1</option><option value="2">Cycle 2</option><option value="3">Cycle 3</option></select></label>
+   <label class="f">Apparence<select id="rgTheme"><option value="">Comme l'appareil</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
+  </div>
+  <div class="card grid">
+   <h2 style="font-size:22px">Contrôleur MIDI</h2>
+   <p class="mut sm-t" style="margin:0">Une pédale ou une touche de clavier MIDI peut démarrer le minuteur et passer au bloc suivant, pour garder les mains sur l'instrument.</p>
+   <div class="row"><button id="mStart">Apprendre : Démarrer / pause</button><button id="mNext">Apprendre : Bloc suivant</button></div>
+   <p class="mut sm-t" id="mTxt" style="margin:0"></p>
+  </div>
+  <div class="card grid">
+   <h2 style="font-size:22px">Sauvegarde</h2>
+   <p class="mut sm-t" style="margin:0">Tes données restent sur cet appareil. Copie une sauvegarde pour les transférer sur un autre appareil.</p>
+   <div class="row"><button id="exp">Copier ma sauvegarde</button><button id="imp">Restaurer</button><button id="wipe">Tout effacer</button></div>
+   <textarea id="io" placeholder="Colle ici une sauvegarde, puis appuie sur Restaurer"></textarea>
+   <p class="mut sm-t" id="ioMsg" style="margin:0"></p>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="wrap mut">© Mickael Le Van · tous droits réservés · <span id="appver">version 1</span> · Aucune donnée personnelle ne quitte ton appareil.</footer>
+<div id="dlg"></div>
+
+<script src="contenu/catalogue.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
+const today=()=>iso(new Date());
+const dDiff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const fdate=s=>parse(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+const uid=()=>Math.random().toString(36).slice(2,9);
+const CAT=Object.fromEntries(CATALOGUE.map(o=>[o.id,o]));
+const APP_URL='https://mlevan8395.github.io/organiseur/';
+
+// ---------- données ----------
+const KEY='organiseur-v1';
+let S={profil:{nom:'',inst:'guitare',cycle:1},projets:[],objectifs:[],seances:[],midi:{},theme:''};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign(S,x)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme}
+applyTheme();
+
+function newObj(src,projet,ech,over){
+ const m=JSON.parse(JSON.stringify(src.m));
+ const o={id:uid(),cat:src.id||null,t:src.t,w:src.w,j:src.j,e:src.e.slice(),m,o:src.o||'',d:src.d,n:src.n||6,projet,ech,note:'',actif:true,ok:src.e.map(()=>false),hist:[],orig:'eleve'};
+ if(over){if(over.de)o.m.de=+over.de;if(over.a)o.m.a=+over.a;if(over.ci)o.m.cible=+over.ci;if(over.nt)o.note=over.nt;if(over.orig)o.orig=over.orig}
+ return o;
+}
+const pjOf=o=>S.projets.find(p=>p.id===o.projet);
+function last(o){return o.hist.length?o.hist[o.hist.length-1].v:null}
+function progress(o){
+ const m=o.m,l=last(o);
+ if(m.k==='tempo')return l==null?0:Math.max(0,Math.min(1,(l-m.de)/Math.max(1,m.a-m.de)));
+ if(m.k==='score')return l==null?0:Math.min(1,l/m.cible);
+ if(m.k==='jours')return Math.min(1,new Set(o.hist.map(h=>h.d)).size/m.cible);
+ return o.e.length?o.ok.filter(Boolean).length/o.e.length:0;
+}
+function mesureTxt(o){const m=o.m;
+ if(m.k==='tempo')return `Tempo propre : de ${m.de} à ${m.a} à la noire`+(last(o)!=null?` · dernier : ${last(o)}`:'');
+ if(m.k==='score')return `Note visée : ${m.cible}/20`+(last(o)!=null?` · dernière : ${last(o)}/20`:'');
+ if(m.k==='jours')return `${new Set(o.hist.map(h=>h.d)).size} jours de pratique sur ${m.cible}`;
+ return `${o.ok.filter(Boolean).length} étape(s) acquise(s) sur ${o.e.length}`;
+}
+// projection : au rythme actuel, quand la cible sera-t-elle atteinte ?
+function projection(o){
+ const p=progress(o);if(p>=1)return {t:'Objectif atteint. Bravo ! Fixe la suite avec ton prof.',c:'ok'};
+ let pts;
+ if(o.m.k==='jours'){const days=[...new Set(o.hist.map(h=>h.d))].sort();if(days.length<2)return null;const span=Math.max(1,dDiff(days[0],today())),rate=days.length/span,rest=o.m.cible-days.length;return verdict(o,addD(today(),Math.ceil(rest/rate)))}
+ if(o.m.k==='etapes')return null;
+ pts=o.hist.map(h=>[dDiff(o.hist[0].d,h.d),h.v]);
+ const xs=[...new Set(pts.map(p=>p[0]))];if(xs.length<2)return null;
+ const n=pts.length,mx=pts.reduce((s,p)=>s+p[0],0)/n,my=pts.reduce((s,p)=>s+p[1],0)/n;
+ const sl=pts.reduce((s,p)=>s+(p[0]-mx)*(p[1]-my),0)/pts.reduce((s,p)=>s+(p[0]-mx)**2,0);
+ const goal=o.m.k==='tempo'?o.m.a:o.m.cible;
+ if(!(sl>0))return {t:"Pas encore de progrès mesurable : redescends un peu le tempo et applique la règle des trois passages propres.",c:'warn'};
+ const lv=last(o);return verdict(o,addD(today(),Math.max(1,Math.ceil((goal-lv)/sl))));
+}
+function verdict(o,date){
+ if(!o.ech)return {t:`À ce rythme, objectif atteint vers le ${fdate(date)}.`,c:''};
+ return dDiff(date,o.ech)>=0?{t:`À ce rythme, objectif atteint vers le ${fdate(date)}, avant l'échéance du ${fdate(o.ech)}.`,c:'ok'}:{t:`À ce rythme, objectif atteint vers le ${fdate(date)}, après l'échéance du ${fdate(o.ech)}. Donne-lui un peu plus de temps, ou parles-en à ton prof.`,c:'warn'};
+}
+function urgency(o){const left=o.ech?Math.max(1,dDiff(today(),o.ech)):30;return (1-progress(o)+.05)/left}
+const actifs=()=>S.objectifs.filter(o=>o.actif&&progress(o)<1);
+function streak(){const days=new Set(S.seances.filter(s=>s.min>0).map(s=>s.d));let n=0,d=today();if(!days.has(d))d=addD(d,-1);while(days.has(d)){n++;d=addD(d,-1)}return n}
+
+// ---------- routes ----------
+const VIEWS=['accueil','seance','objectifs','suivi','methode','prof','partager','reglages'];
+function route(){
+ if(location.hash.startsWith('#contrat='))return importContrat();
+ const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'accueil';
+ if(v!=='seance'&&run)pause();
+ document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ ({accueil:rAccueil,seance:rSeance,objectifs:rObjectifs,suivi:rSuivi,methode:()=>{},prof:rProf,partager:rPartager,reglages:rReglages})[v]();
+}
+addEventListener('hashchange',route);
+
+// ---------- accueil ----------
+let dur=20;
+function obCard(o,full){
+ const p=progress(o),pj=pjOf(o),pr=full?projection(o):null;
+ return `<div class="card ob"><div class="row">${pj?`<span class="pill pj">${esc(pj.nom)}</span>`:''}<span class="pill">${esc(DOMAINES[o.d]||'')}</span>${o.orig==='prof'?'<span class="pill">proposé par ton prof</span>':''}</div>
+ <h3>${esc(o.t)}</h3><div class="bar"><i style="width:${Math.round(p*100)}%"></i></div>
+ <div class="mut sm-t">${esc(mesureTxt(o))}${o.ech?` · échéance : ${fdate(o.ech)}`:''}</div>
+ ${pr?`<div class="sm-t" style="color:${pr.c==='warn'?'var(--acc)':pr.c==='ok'?'var(--ok)':'inherit'}">${esc(pr.t)}</div>`:''}
+ ${full&&o.m.k==='tempo'&&o.hist.length>1?`<div class="hb">${o.hist.slice(-20).map(h=>`<i style="height:${Math.max(5,Math.min(100,Math.round(100*(h.v-o.m.de*.8)/(o.m.a-o.m.de*.8))))}%" title="${h.v}"></i>`).join('')}</div>`:''}</div>`;
+}
+function rAccueil(){
+ const up=S.projets.filter(p=>p.date&&dDiff(today(),p.date)>=0).sort((a,b)=>a.date<b.date?-1:1)[0];
+  $('acNext').innerHTML=up?`<span class="pill">Prochain projet</span><h2 style="font-size:26px;margin:10px 0 4px">${esc(up.nom)}</h2><div class="big">J-${dDiff(today(),up.date)}</div><p style="margin:6px 0 0;color:#c8d3e6">${fdate(up.date)} · ${S.objectifs.filter(o=>o.projet===up.id&&o.actif).length} objectif(s) pour ce projet</p>`
+  :`<h2 style="font-size:26px;margin-bottom:8px">${S.profil.nom?'Bienvenue, '+esc(S.profil.nom):'Bienvenue'}</h2><p style="margin:0;color:#c8d3e6">Commence par créer un projet (un concert, un morceau, une évaluation) et choisis tes objectifs. Si ton prof t'a envoyé un lien ou un QR code, ouvre-le simplement : tout s'ajoutera ici.</p><p style="margin-top:12px"><a href="#objectifs" style="color:var(--sun)">Créer mon premier projet</a></p>`;
+ $('acDurs').innerHTML=[10,15,20,30,45,60].map(d=>`<button class="sm ${d===dur?'on':''}" data-d="${d}">${d} min</button>`).join('');
+ $('acDurs').querySelectorAll('button').forEach(b=>b.onclick=()=>{dur=+b.dataset.d;rAccueil()});
+ const st=streak();$('acStreak').textContent=st?`${st} jour${st>1?'s':''} d'affilée. Continue !`:'Une séance aujourd\'hui lance ta série de jours.';
+ $('acGo').disabled=!actifs().length;
+ const obs=actifs().sort((a,b)=>urgency(b)-urgency(a)).slice(0,4);
+ $('acObs').innerHTML=obs.length?obs.map(o=>obCard(o,false)).join(''):'<p class="mut">Aucun objectif en cours pour l\'instant.</p>';
+}
+$('acGo').onclick=()=>{plan=buildPlan(dur);phase='plan';location.hash='#seance';rSeance()};
+
+// ---------- séance ----------
+let plan=null,phase='',bi=0,left=0,run=false,tk=null,spent={},fbk={};
+function buildPlan(D,skip=[]){
+ const list=actifs().filter(o=>!skip.includes(o.id)).sort((a,b)=>urgency(b)-urgency(a));
+ const n=Math.max(1,Math.min(list.length,Math.floor(D/5)));
+ const ch=list.slice(0,n),tot=ch.reduce((s,o)=>s+o.n,0);
+ let bl=ch.map(o=>({id:o.id,min:Math.max(3,Math.round(D*o.n/tot))}));
+ let diff=D-bl.reduce((s,b)=>s+b.min,0);for(let i=0;diff!==0&&bl.length;i=(i+1)%bl.length){if(diff>0){bl[i].min++;diff--}else if(bl[i].min>3){bl[i].min--;diff++}else if(bl.every(b=>b.min<=3))break}
+ return {D,skip,bl};
+}
+const OB=id=>S.objectifs.find(o=>o.id===id);
+function rSeance(){
+ const el=$('se');
+ if(!plan||!plan.bl.length){el.innerHTML=`<div class="card grid"><h2>Pas de séance en cours</h2><p class="mut" style="margin:0">Choisis ta durée sur l'accueil : l'appli prépare la séance avec tes objectifs les plus urgents.</p><a href="#accueil">Aller à l'accueil</a></div>`;return}
+ if(phase==='plan'){
+  el.innerHTML=`<div class="card grid"><h2>Ta séance de ${plan.D} minutes</h2><p class="mut sm-t" style="margin:0">Classée par urgence : échéance proche et objectif encore loin. Tu peux retirer un objectif pour aujourd'hui.</p>
+  <div class="plan">${plan.bl.map(b=>{const o=OB(b.id),pj=pjOf(o);return `<div class="card"><div><b>${esc(o.t)}</b><div class="mut sm-t">${b.min} min${pj?' · '+esc(pj.nom):''}</div></div><button class="sm" data-x="${b.id}">Pas aujourd'hui</button></div>`}).join('')}</div>
+  <p class="sm-t" style="margin:0">Termine ta séance en jouant de la musique : ton morceau en entier, pour le plaisir.</p><button class="go" id="seStart">Commencer</button></div>`;
+  el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{plan=buildPlan(plan.D,plan.skip.concat(b.dataset.x));rSeance()});
+  $('seStart').onclick=()=>{phase='run';bi=0;spent={};fbk={};left=plan.bl[0].min*60;setMetro();rSeance()};
+  return;
+ }
+ if(phase==='fin'){
+  const tot=Math.max(1,Math.round(Object.values(spent).reduce((s,x)=>s+x,0)/60));
+  el.innerHTML=`<div class="done grid"><h2 style="font-size:32px">Séance terminée</h2><p style="margin:0">${tot} minute(s) de travail aujourd'hui. ${streak()>1?streak()+' jours d\'affilée !':''}</p><p style="margin:0">Maintenant, joue ton morceau en entier, juste pour le plaisir.</p><div class="row"><a href="#suivi" style="color:#fff;font-weight:600">Voir mon suivi</a></div></div>`;
+  return;
+ }
+ const b=plan.bl[bi],o=OB(b.id),pj=pjOf(o),f=fbk[o.id]||{},app=o.o&&APPLIS[o.o];
+ const jl=pj&&pj.date?dDiff(today(),pj.date):null;
+ let mes='';
+ if(o.m.k==='tempo')mes=`<label class="row">Tempo propre atteint aujourd'hui <input type="number" inputmode="numeric" id="seV" style="width:6em" value="${esc(f.v??'')}" placeholder="${last(o)??o.m.de}"></label><span class="mut sm-t">Visé : ${o.m.a}</span>`;
+ else if(o.m.k==='score')mes=`<label class="row">Note obtenue aujourd'hui <input type="number" inputmode="numeric" id="seV" min="0" max="20" style="width:5em" value="${esc(f.v??'')}"> /20</label><span class="mut sm-t">Visé : ${o.m.cible}/20</span>`;
+ else if(o.m.k==='jours')mes=`<span class="mut sm-t">Ce bloc compte comme un jour de pratique quand tu l'as terminé.</span>`;
+ el.innerHTML=`<div class="steps">${plan.bl.map((x,i)=>`<div class="${i<bi?'d':i===bi?'c':''}"></div>`).join('')}</div>
+ <div class="card blk">
+  <div class="row">${pj?`<span class="pill pj">${esc(pj.nom)}${jl!=null?' · J-'+jl:''}</span>`:''}<span class="pill">${esc(DOMAINES[o.d]||'')}</span><span class="mut sm-t">Bloc ${bi+1} sur ${plan.bl.length} · ${b.min} min</span></div>
+  <h2>${esc(o.t)}</h2>
+  <div class="why"><div><b>Pourquoi cet exercice</b>${esc(o.w)}</div><div><b>À quoi il te servira en jouant</b>${esc(o.j)}</div></div>
+  ${o.note?`<div class="why"><div style="border-left:4px solid var(--sun)"><b>Le mot de ton prof</b>${esc(o.note)}</div></div>`:''}
+  <div class="timer" id="tm">${fm(left)}</div>
+  <div class="row"><button class="go" id="sePlay">${run?'Pause':'Démarrer'}</button><button id="sePrev" ${bi?'':'disabled'}>Bloc précédent</button><button id="seNext">${bi===plan.bl.length-1?'Terminer la séance':'Bloc suivant'}</button></div>
+  <div class="metro"><span>Métronome</span><button class="sm" id="mm">−</button><b id="bpm">${bpm}</b><button class="sm" id="mp">+</button><button class="sm" id="mgo">${mon?'Arrêter':'Lancer'}</button><span class="beat" id="beat"></span></div>
+  <div><b>Étapes</b> <span class="mut sm-t">· coche celles que tu sais faire</span><ol class="et">${o.e.map((s,i)=>`<li><input type="checkbox" data-k="${i}" ${o.ok[i]?'checked':''} aria-label="Je sais le faire"><span>${i+1}. ${esc(s)}</span></li>`).join('')}</ol></div>
+  <div class="row">${mes}</div>
+  <div class="row fb">Comment ça s'est passé ? ${['Difficile','Correct','Bien'].map(x=>`<button class="sm ${f.r===x?'on':''}" data-f="${x}">${x}</button>`).join('')}</div>
+  ${app?`<a href="${app.url}" target="_blank" rel="noopener">Ouvrir l'appli ${esc(app.nom)}</a>`:''}
+ </div>`;
+ $('sePlay').onclick=()=>run?pause():play();
+ $('seNext').onclick=next;$('sePrev').onclick=()=>{pause();bi--;left=plan.bl[bi].min*60;setMetro();rSeance()};
+ $('mm').onclick=()=>{bpm=Math.max(30,bpm-4);$('bpm').textContent=bpm};$('mp').onclick=()=>{bpm=Math.min(240,bpm+4);$('bpm').textContent=bpm};
+ $('mgo').onclick=()=>{mon?mStop():mStart();$('mgo').textContent=mon?'Arrêter':'Lancer'};
+ const v=$('seV');if(v)v.oninput=()=>{(fbk[o.id]=fbk[o.id]||{}).v=v.value};
+ el.querySelectorAll('.et input').forEach(c=>c.onchange=()=>{o.ok[+c.dataset.k]=c.checked;save()});
+ el.querySelectorAll('.fb button').forEach(x=>x.onclick=()=>{(fbk[o.id]=fbk[o.id]||{}).r=x.dataset.f;el.querySelectorAll('.fb button').forEach(y=>y.classList.toggle('on',y===x))});
+}
+const fm=s=>Math.floor(Math.max(0,s)/60)+':'+String(Math.max(0,s)%60).padStart(2,'0');
+function setMetro(){const o=OB(plan.bl[bi].id);bpm=o.m.k==='tempo'?(last(o)||o.m.de):(bpm||80)}
+function play(){if(phase!=='run')return;run=true;wake();const id=plan.bl[bi].id;tk=setInterval(()=>{left--;spent[id]=(spent[id]||0)+1;const t=$('tm');if(t)t.textContent=fm(left);if(left<=0){bell();next()}},1000);const p=$('sePlay');if(p)p.textContent='Pause'}
+function pause(){run=false;clearInterval(tk);const p=$('sePlay');if(p)p.textContent='Démarrer'}
+function commit(i){
+ const b=plan.bl[i],o=OB(b.id),f=fbk[o.id]||{},d=today();
+ if((o.m.k==='tempo'||o.m.k==='score')&&f.v!==undefined&&f.v!==''&&!isNaN(+f.v)){const v=o.m.k==='score'?Math.max(0,Math.min(20,+f.v)):Math.max(20,Math.min(300,+f.v));o.hist=o.hist.filter(h=>h.d!==d);o.hist.push({d,v})}
+ if(o.m.k==='jours'&&(spent[o.id]||0)>=60&&!o.hist.some(h=>h.d===d))o.hist.push({d,v:1});
+ if(f.r){o.res=o.res||[];o.res=o.res.filter(r=>r.d!==d);o.res.push({d,r:f.r})}
+}
+function next(){
+ if(phase!=='run')return;pause();commit(bi);
+ if(bi<plan.bl.length-1){bi++;left=plan.bl[bi].min*60;setMetro();save();rSeance();return}
+ mStop();
+ const min=Math.round(Object.values(spent).reduce((s,x)=>s+x,0)/60);
+ const d=today(),ex=S.seances.find(s=>s.d===d);
+ if(ex){ex.min+=min;ex.obs=[...new Set(ex.obs.concat(Object.keys(spent)))]}else S.seances.push({d,min,obs:Object.keys(spent)});
+ save();phase='fin';rSeance();
+}
+
+// métronome
+let ac=null,mon=false,bpm=80,mt=null,mn=0,mb=0;
+function actx(){if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
+function tone(t,f,g0,dur){const a=actx(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(g0,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+function mStart(){const a=actx();mon=true;mn=a.currentTime+.08;mb=0;mt=setInterval(()=>{while(mn<a.currentTime+.12){tone(mn,mb%4===0?1500:1000,.6,.05);const dl=(mn-a.currentTime)*1000;setTimeout(()=>{const e=$('beat');if(e){e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),90)}},Math.max(0,dl));mn+=60/bpm;mb++}},25)}
+function mStop(){mon=false;clearInterval(mt)}
+function bell(){try{const a=actx();[0,.25,.5].forEach(d=>tone(a.currentTime+d,880,.5,.2))}catch(e){}}
+let wl=null;async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
+
+// ---------- objectifs ----------
+function dialog(html,bind){$('dlg').innerHTML=`<div class="dlg"><div class="card">${html}</div></div>`;const d=$('dlg').firstChild;d.onclick=e=>{if(e.target===d)close()};bind&&bind(d);const f=d.querySelector('input,select,button');f&&f.focus()}
+function close(){$('dlg').innerHTML=''}
+function pjSelect(sel){return S.projets.map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.nom)}</option>`).join('')}
+function rObjectifs(){
+ const el=$('obList');
+ if(!S.projets.length&&!S.objectifs.length){el.innerHTML=`<div class="card" style="margin-top:16px"><h2 style="font-size:22px;margin-bottom:6px">Pour commencer</h2><p style="margin:0">1. Crée un <b>projet</b> : ce pour quoi tu travailles (le concert de fin d'année, un morceau avec ton groupe, une évaluation), avec sa date.<br>2. Ajoute des <b>objectifs</b> à ce projet, depuis le catalogue ou en écrivant les tiens.<br>3. Lance une <b>séance</b> depuis l'accueil.</p></div>`;return}
+ const groups=S.projets.map(p=>({p,obs:S.objectifs.filter(o=>o.projet===p.id)})).concat([{p:null,obs:S.objectifs.filter(o=>!pjOf(o))}]).filter(g=>g.p||g.obs.length);
+ el.innerHTML=groups.map(g=>`<div class="pj-h"><h2>${g.p?esc(g.p.nom):'Sans projet'}</h2>${g.p?`<span class="mut sm-t">${g.p.date?fdate(g.p.date)+' · J-'+Math.max(0,dDiff(today(),g.p.date)):'pas de date'} <button class="sm" data-pj="${g.p.id}">Modifier</button></span>`:''}</div>
+  <div class="g2">${g.obs.length?g.obs.map(o=>`<div>${obCard(o,true)}<div class="row" style="margin-top:6px"><button class="sm" data-ed="${o.id}">Modifier</button><button class="sm" data-ac="${o.id}">${o.actif?'Mettre en pause':'Reprendre'}</button></div></div>`).join(''):'<p class="mut">Pas encore d\'objectif pour ce projet.</p>'}</div>`).join('');
+ el.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>editPj(S.projets.find(p=>p.id===b.dataset.pj)));
+ el.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>editOb(OB(b.dataset.ed)));
+ el.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{const o=OB(b.dataset.ac);o.actif=!o.actif;save();rObjectifs()});
+}
+function editPj(p){
+ const nw=!p;p=p||{id:uid(),nom:'',date:addD(today(),42)};
+ dialog(`<h2 style="font-size:22px">${nw?'Nouveau projet':'Modifier le projet'}</h2><p class="mut sm-t" style="margin:0">Un projet, c'est ce pour quoi tu travailles : un concert, un morceau avec ton groupe, une évaluation, un enregistrement.</p>
+ <label class="f">Nom du projet<input id="dN" value="${esc(p.nom)}" placeholder="ex. Concert de fin d'année"></label><label class="f">Date<input type="date" id="dD" value="${esc(p.date)}"></label>
+ <div class="row"><button class="go" id="dOk">Enregistrer</button><button id="dNo">Annuler</button>${nw?'':'<button id="dDel">Supprimer</button>'}</div>`,()=>{
+  $('dNo').onclick=close;$('dOk').onclick=()=>{p.nom=$('dN').value.trim()||'Mon projet';p.date=$('dD').value;if(nw)S.projets.push(p);save();close();route()};
+  if(!nw)$('dDel').onclick=()=>{S.projets=S.projets.filter(x=>x!==p);S.objectifs.forEach(o=>{if(o.projet===p.id)o.projet=''});save();close();route()};
+ });
+}
+function needPj(then){if(S.projets.length)return then();editPj();}
+function editOb(o){
+ const m=o.m;
+ dialog(`<h2 style="font-size:22px">${esc(o.t)}</h2>
+ <label class="f">Projet<select id="dP"><option value="">Sans projet</option>${pjSelect(o.projet)}</select></label>
+ <label class="f">Échéance<input type="date" id="dE" value="${esc(o.ech||'')}"></label>
+ ${m.k==='tempo'?`<div class="row"><label class="f">Tempo de départ<input type="number" id="dDe" value="${m.de}" style="width:7em"></label><label class="f">Tempo visé<input type="number" id="dA" value="${m.a}" style="width:7em"></label></div>`:''}
+ ${m.k==='score'||m.k==='jours'?`<label class="f">${m.k==='score'?'Note visée (sur 20)':'Nombre de jours visé'}<input type="number" id="dC" value="${m.cible}" style="width:7em"></label>`:''}
+ <label class="f">Minutes conseillées par séance<input type="number" id="dMn" value="${o.n}" min="3" max="30" style="width:7em"></label>
+ <div class="row"><button class="go" id="dOk">Enregistrer</button><button id="dNo">Annuler</button><button id="dDel">Supprimer l'objectif</button></div>`,()=>{
+  $('dNo').onclick=close;
+  $('dOk').onclick=()=>{o.projet=$('dP').value;o.ech=$('dE').value;if(m.k==='tempo'){m.de=+$('dDe').value||m.de;m.a=+$('dA').value||m.a}if($('dC'))m.cible=+$('dC').value||m.cible;o.n=Math.max(3,+$('dMn').value||o.n);save();close();route()};
+  $('dDel').onclick=()=>{S.objectifs=S.objectifs.filter(x=>x!==o);save();close();route()};
+ });
+}
+function catList(inst,cyc,dom){return CATALOGUE.filter(c=>(c.i.includes('tous')||c.i.includes(inst))&&c.c.includes(+cyc)&&(!dom||c.d===dom))}
+function domSel(id,v){return `<select id="${id}"><option value="">Tous les domaines</option>${Object.entries(DOMAINES).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('')}</select>`}
+function openCat(dom=''){
+ needPj(()=>{
+  const L=catList(S.profil.inst,S.profil.cycle,dom),have=new Set(S.objectifs.map(o=>o.cat));
+  dialog(`<div class="row" style="justify-content:space-between"><h2 style="font-size:22px">Catalogue · ${esc(INSTRUMENTS[S.profil.inst])}, cycle ${S.profil.cycle}</h2><button class="sm" id="dNo">Fermer</button></div>${domSel('dDom',dom)}
+  <div class="cat">${L.map(c=>`<div class="card"><div class="row"><span class="pill">${esc(DOMAINES[c.d])}</span>${have.has(c.id)?'<span class="pill">déjà dans mes objectifs</span>':''}</div><b>${esc(c.t)}</b><span class="sm-t">${esc(c.w)}</span><div><button class="sm go" data-add="${c.id}">Ajouter</button></div></div>`).join('')||'<p class="mut">Rien dans ce domaine pour ton instrument et ton cycle.</p>'}</div>`,()=>{
+   $('dNo').onclick=close;$('dDom').onchange=()=>openCat($('dDom').value);
+   document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addFromCat(CAT[b.dataset.add]));
+  });
+ });
+}
+function addFromCat(c){
+ const p=S.projets[S.projets.length-1];
+ dialog(`<h2 style="font-size:22px">${esc(c.t)}</h2><p class="sm-t" style="margin:0">${esc(c.j)}</p>
+ <label class="f">Pour quel projet ?<select id="dP">${pjSelect(p.id)}</select></label>
+ <label class="f">Échéance<input type="date" id="dE" value="${esc(p.date||addD(today(),28))}"></label>
+ <div class="row"><button class="go" id="dOk">Ajouter à mes objectifs</button><button id="dNo">Annuler</button></div>`,()=>{
+  $('dP').onchange=()=>{const q=S.projets.find(x=>x.id===$('dP').value);if(q&&q.date)$('dE').value=q.date};
+  $('dNo').onclick=close;$('dOk').onclick=()=>{S.objectifs.push(newObj(c,$('dP').value,$('dE').value));save();close();route()};
+ });
+}
+function persoForm(onOk,title){
+ dialog(`<h2 style="font-size:22px">${title}</h2>
+ <label class="f">Titre<input id="dT" placeholder="ex. Le solo du pont de mon morceau"></label>
+ <label class="f">Pourquoi cet exercice<textarea id="dW" placeholder="Ce qu'il fait progresser"></textarea></label>
+ <label class="f">À quoi il servira en jouant<textarea id="dJ" placeholder="Dans quel morceau, dans quelle situation"></textarea></label>
+ <label class="f">Étapes (une par ligne)<textarea id="dS"></textarea></label>
+ <div class="g2"><label class="f">Domaine${domSel('dDm','repertoire').replace('<option value="">Tous les domaines</option>','')}</label>
+ <label class="f">Mesure du progrès<select id="dK"><option value="tempo">Tempo (de… à…)</option><option value="etapes">Étapes acquises</option><option value="jours">Nombre de jours</option><option value="score">Note sur 20</option></select></label>
+ <label class="f">Départ / cible<input id="dV" placeholder="ex. 60-100, ou 20"></label></div>
+ <div class="row"><button class="go" id="dOk">Valider</button><button id="dNo">Annuler</button></div>`,()=>{
+  $('dNo').onclick=close;
+  $('dOk').onclick=()=>{const t=$('dT').value.trim();if(!t){$('dT').focus();return}
+   const k=$('dK').value,nums=($('dV').value.match(/\d+/g)||[]).map(Number);
+   const m=k==='tempo'?{k,de:nums[0]||60,a:nums[1]||(nums[0]?nums[0]+40:100)}:k==='etapes'?{k}:{k,cible:nums[0]||(k==='score'?16:20)};
+   const e=$('dS').value.split('\n').map(x=>x.trim()).filter(Boolean);
+   onOk({t,w:$('dW').value.trim(),j:$('dJ').value.trim(),e:e.length?e:['Travailler l\'objectif'],m,d:$('dDm').value,n:6});close()};
+ });
+}
+$('obAddPj').onclick=()=>editPj();$('obCat').onclick=()=>openCat();
+$('obPerso').onclick=()=>needPj(()=>persoForm(src=>{const p=S.projets[S.projets.length-1];S.objectifs.push(newObj(src,p.id,p.date));save();route()},'Mon objectif'));
+
+// ---------- suivi ----------
+function rSuivi(){
+ const wk=S.seances.filter(s=>dDiff(s.d,today())<7).reduce((a,s)=>a+s.min,0);
+ $('suK').innerHTML=`<div class="card kpi"><b>${streak()}</b>jours d'affilée</div><div class="card kpi"><b>${wk}</b>minutes ces 7 jours</div><div class="card kpi"><b>${S.seances.filter(s=>s.min).length}</b>jours travaillés</div>`;
+ const t=parse(today()),off=(t.getDay()+6)%7,start=addD(today(),-(off+49)),by=Object.fromEntries(S.seances.map(s=>[s.d,s.min]));
+ let h=['L','M','M','J','V','S','D'].map(x=>`<div class="x">${x}</div>`).join('');
+ for(let i=0;i<56;i++){const d=addD(start,i),m=by[d]||0,fut=dDiff(today(),d)>0;h+=`<div class="${fut?'x':m>=30?'l3':m>=15?'l2':m>0?'l1':''} ${d===today()?'t':''}" title="${fdate(d)} : ${m} min">${fut?'':parse(d).getDate()}</div>`}
+ $('suCal').innerHTML=h;
+ $('suObs').innerHTML=S.objectifs.length?S.objectifs.map(o=>obCard(o,true)).join(''):'<p class="mut">Ajoute des objectifs pour suivre tes progrès.</p>';
+ $('suTxt').classList.add('hid');$('suMsg').textContent='';
+}
+$('suBilan').onclick=async()=>{
+ const d14=S.seances.filter(s=>dDiff(s.d,today())<14);
+ let t=`Bilan de travail${S.profil.nom?' de '+S.profil.nom:''} · ${fdate(today())}\n${INSTRUMENTS[S.profil.inst]}, cycle ${S.profil.cycle}\n\nCes 14 derniers jours : ${d14.filter(s=>s.min).length} jours de travail, ${d14.reduce((a,s)=>a+s.min,0)} minutes. Série en cours : ${streak()} jour(s).\n`;
+ for(const p of S.projets.concat([{id:'',nom:'Sans projet'}])){const obs=S.objectifs.filter(o=>(o.projet||'')===p.id&&(p.id||!pjOf(o)));if(!obs.length)continue;
+  t+=`\n${p.nom}${p.date?' ('+fdate(p.date)+')':''}\n`;
+  for(const o of obs){const pr=projection(o),rs=(o.res||[]).slice(-3).map(r=>r.r).join(', ');t+=`- ${o.t} : ${Math.round(progress(o)*100)} %. ${mesureTxt(o)}.${rs?' Ressenti récent : '+rs+'.':''}${pr?' '+pr.t:''}\n`}}
+ $('suTxt').value=t;$('suTxt').classList.remove('hid');$('suTxt').style.minHeight='220px';
+ try{await navigator.clipboard.writeText(t);$('suMsg').textContent='Bilan copié : tu peux le coller dans un message ou le montrer en cours.'}catch(e){$('suMsg').textContent='Sélectionne le texte et copie-le.'}
+};
+
+// ---------- espace prof ----------
+let P={pjs:[{n:'',d:addD(today(),56)}],sel:{},perso:[]};
+const instOpts=v=>Object.entries(INSTRUMENTS).filter(([k])=>k!=='tous').map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
+function rProf(){
+ if(!$('prInst').options.length){$('prInst').innerHTML=instOpts(S.profil.inst);$('prDom').outerHTML=domSel('prDom','');$('prDom').onchange=rProfObs;$('prInst').onchange=rProfObs;$('prCyc').onchange=rProfObs}
+ $('prPjs').innerHTML=P.pjs.map((p,i)=>`<div class="g2"><label class="f">Projet ${i+1}<input data-pn="${i}" value="${esc(p.n)}" placeholder="ex. Concert de fin d'année"></label><label class="f">Date<input type="date" data-pd="${i}" value="${esc(p.d)}"></label></div>`).join('');
+ $('prPjs').querySelectorAll('[data-pn]').forEach(x=>x.oninput=()=>{P.pjs[+x.dataset.pn].n=x.value;rProfObsPj()});
+ $('prPjs').querySelectorAll('[data-pd]').forEach(x=>x.onchange=()=>{P.pjs[+x.dataset.pd].d=x.value});
+ rProfObs();
+}
+function pjOpts(v){return P.pjs.map((p,i)=>`<option value="${i}" ${+v===i?'selected':''}>${esc(p.n||'Projet '+(i+1))}</option>`).join('')}
+function rProfObsPj(){document.querySelectorAll('[data-sp]').forEach(s=>{const v=s.value;s.innerHTML=pjOpts(v)})}
+function rProfObs(){
+ const L=catList($('prInst').value,$('prCyc').value,$('prDom').value).map(c=>({c,id:c.id})).concat(P.perso.map((c,i)=>({c,id:'x'+i})));
+ $('prObs').innerHTML=L.map(({c,id})=>{const s=P.sel[id],m=c.m;return `<div class="pob ${s?'sel':''}"><label class="row" style="font-weight:600"><input type="checkbox" data-ck="${id}" ${s?'checked':''} style="width:22px;height:22px;min-height:0"> ${esc(c.t)} <span class="pill">${esc(DOMAINES[c.d]||'')}</span></label>
+  ${s?`<div class="opts"><label class="f">Projet<select data-sp="${id}">${pjOpts(s.pj)}</select></label>
+  ${m.k==='tempo'?`<label class="f">Tempo départ<input type="number" data-sde="${id}" value="${s.de??m.de}"></label><label class="f">Tempo visé<input type="number" data-sa="${id}" value="${s.a??m.a}"></label>`:''}
+  ${m.k==='score'||m.k==='jours'?`<label class="f">${m.k==='score'?'Note visée':'Jours visés'}<input type="number" data-sci="${id}" value="${s.ci??m.cible}"></label>`:''}
+  <label class="f">Échéance (sinon celle du projet)<input type="date" data-se="${id}" value="${esc(s.e||'')}"></label></div>
+  <label class="f">Le mot du prof (facultatif)<input data-snt="${id}" value="${esc(s.nt||'')}" placeholder="ex. Le passage du pont, mesures 17 à 20"></label>`:`<span class="mut sm-t">${esc(c.w)}</span>`}</div>`}).join('');
+ const on=(sel,fn)=>$('prObs').querySelectorAll(sel).forEach(x=>x.oninput=x.onchange=()=>fn(x));
+ on('[data-ck]',x=>{if(x.checked)P.sel[x.dataset.ck]={pj:0};else delete P.sel[x.dataset.ck];rProfObs()});
+ on('[data-sp]',x=>P.sel[x.dataset.sp].pj=+x.value);on('[data-sde]',x=>P.sel[x.dataset.sde].de=+x.value);on('[data-sa]',x=>P.sel[x.dataset.sa].a=+x.value);
+ on('[data-sci]',x=>P.sel[x.dataset.sci].ci=+x.value);on('[data-se]',x=>P.sel[x.dataset.se].e=x.value);on('[data-snt]',x=>P.sel[x.dataset.snt].nt=x.value);
+}
+$('prAddPj').onclick=()=>{if(P.pjs.length<4){P.pjs.push({n:'',d:addD(today(),56)});rProf()}};
+$('prPerso').onclick=()=>persoForm(src=>{P.perso.push(src);P.sel['x'+(P.perso.length-1)]={pj:0};rProfObs()},'Objectif personnalisé');
+const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+$('prGen').onclick=async()=>{
+ const ids=Object.keys(P.sel);if(!ids.length){$('prMsg').textContent='';alertDlg('Choisis au moins un objectif.');return}
+ const C={v:1,p:$('prNom').value.trim(),i:$('prInst').value,c:+$('prCyc').value,pj:P.pjs.map((p,i)=>[p.n.trim()||'Projet '+(i+1),p.d]),o:ids.map(id=>{const s=P.sel[id],r={pj:s.pj||0};if(s.e)r.e=s.e;if(s.de)r.de=s.de;if(s.a)r.a=s.a;if(s.ci)r.ci=s.ci;if(s.nt)r.nt=s.nt;if(id[0]==='x')r.x=P.perso[+id.slice(1)];else r.k=id;return r})};
+ const url=APP_URL+'#contrat='+b64e(JSON.stringify(C));
+ $('prOut').classList.remove('hid');$('prLink').value=url;drawQR($('prQR'),url);
+};
+$('prCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('prLink').value);$('prMsg').textContent='Lien copié.'}catch(e){$('prLink').select();$('prMsg').textContent='Sélectionne le lien et copie-le.'}};
+function alertDlg(t){dialog(`<p style="margin:0">${esc(t)}</p><div><button class="go" id="dNo">D'accord</button></div>`,()=>$('dNo').onclick=close)}
+
+// import d'un contrat reçu
+function importContrat(){
+ let C;try{C=JSON.parse(b64d(location.hash.slice(9)))}catch(e){history.replaceState(null,'','#accueil');alertDlg('Ce lien de contrat est incomplet ou abîmé. Demande à ton prof de te le renvoyer.');return route()}
+ history.replaceState(null,'','#accueil');route();
+ const obs=(C.o||[]).filter(r=>r.x||CAT[r.k]);
+ dialog(`<h2 style="font-size:22px">Ton prof t'a préparé un contrat de travail</h2>
+ <p style="margin:0">${C.p?esc(C.p)+', voici ':'Voici '}${obs.length} objectif(s) pour ${(C.pj||[]).map(p=>'<b>'+esc(p[0])+'</b>'+(p[1]?' ('+fdate(p[1])+')':'')).join(', ')} :</p>
+ <ul style="margin:0">${obs.map(r=>`<li>${esc((r.x||CAT[r.k]).t)}</li>`).join('')}</ul>
+ <div class="row"><button class="go" id="dAdd">Ajouter à mes objectifs</button><button id="dRep">Remplacer mes objectifs</button><button id="dNo">Annuler</button></div>`,()=>{
+  const go=rep=>{
+   if(rep){S.projets=[];S.objectifs=[]}
+   const ids=(C.pj||[]).map(([n,d])=>{let p=S.projets.find(x=>x.nom===n&&x.date===d);if(!p){p={id:uid(),nom:n,date:d||''};S.projets.push(p)}return p.id});
+   for(const r of obs){const src=r.x||CAT[r.k],pid=ids[r.pj||0]||'',pd=(S.projets.find(p=>p.id===pid)||{}).date||'';
+    S.objectifs.push(newObj(src,pid,r.e||pd,{de:r.de,a:r.a,ci:r.ci,nt:r.nt,orig:'prof'}))}
+   if(C.i&&INSTRUMENTS[C.i])S.profil.inst=C.i;if(C.c)S.profil.cycle=C.c;if(C.p&&!S.profil.nom)S.profil.nom=C.p;
+   save();close();location.hash='#objectifs';route();
+  };
+  $('dAdd').onclick=()=>go(false);$('dRep').onclick=()=>go(true);$('dNo').onclick=close;
+ });
+}
+
+// ---------- QR, partage, installation ----------
+let qrL=null;function loadQR(){return qrL||(qrL=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/qrcode.js';s.onload=()=>ok(window.qrcode);s.onerror=ko;document.head.appendChild(s)}))}
+async function drawQR(el,url){el.innerHTML='';try{const q=(await loadQR())(0,'L');q.addData(url,'Byte');q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){el.innerHTML='<span class="mut sm-t">QR code indisponible : copie le lien.</span>'}}
+function rPartager(){$('shLink').value=APP_URL;drawQR($('shQR'),APP_URL)}
+$('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(APP_URL);$('shMsg').textContent='Lien copié.'}catch(e){$('shLink').select()}};
+let ask=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').classList.remove('hid')});
+$('install').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('install').classList.add('hid')};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// ---------- réglages ----------
+function rReglages(){
+ if(!$('rgInst').options.length)$('rgInst').innerHTML=instOpts(S.profil.inst);
+ $('rgNom').value=S.profil.nom;$('rgInst').value=S.profil.inst;$('rgCyc').value=S.profil.cycle;$('rgTheme').value=S.theme||'';$('mTxt').textContent=midiTxt();
+}
+$('rgNom').oninput=()=>{S.profil.nom=$('rgNom').value.trim();save()};
+$('rgInst').onchange=()=>{S.profil.inst=$('rgInst').value;save()};
+$('rgCyc').onchange=()=>{S.profil.cycle=+$('rgCyc').value;save()};
+$('rgTheme').onchange=()=>{S.theme=$('rgTheme').value;save();applyTheme()};
+$('exp').onclick=async()=>{const t=JSON.stringify(S);$('io').value=t;try{await navigator.clipboard.writeText(t);$('ioMsg').textContent='Sauvegarde copiée.'}catch(e){$('ioMsg').textContent='Sélectionne le texte et copie-le.'}};
+$('imp').onclick=()=>{try{const x=JSON.parse($('io').value);if(!x.objectifs)throw 0;S=Object.assign(S,x);save();applyTheme();$('ioMsg').textContent='Sauvegarde restaurée.';rReglages()}catch(e){$('ioMsg').textContent='Cette sauvegarde n\'est pas lisible.'}};
+$('wipe').onclick=()=>dialog(`<p style="margin:0">Effacer tous tes projets, objectifs et séances de cet appareil ? Pense à copier une sauvegarde avant.</p><div class="row"><button class="go" id="dOk">Tout effacer</button><button id="dNo">Annuler</button></div>`,()=>{$('dNo').onclick=close;$('dOk').onclick=()=>{S.projets=[];S.objectifs=[];S.seances=[];save();close();route()}});
+
+// MIDI : une touche ou une pédale pour démarrer et passer au bloc suivant
+let learn=null,midiOn=false;
+function midiTxt(){const m=S.midi||{};return (m.start?'Démarrer / pause : assigné. ':'')+(m.next?'Bloc suivant : assigné.':'')||'Aucune commande assignée.'}
+function onMidi(e){const d=e.data,ty=d[0]&0xf0;if(!((ty===0x90&&d[2]>0)||(ty===0xb0&&d[2]>63)))return;const k=ty+':'+d[1];
+ if(learn){S.midi[learn]=k;save();learn=null;$('mTxt').textContent=midiTxt();return}
+ if(k===S.midi.start){run?pause():play()}else if(k===S.midi.next)next()}
+async function midi(){if(midiOn)return;try{const m=await navigator.requestMIDIAccess();midiOn=true;const h=()=>{for(const i of m.inputs.values())i.onmidimessage=onMidi};h();m.onstatechange=h}catch(e){$('mTxt').textContent='Le MIDI n\'est pas disponible dans ce navigateur (il fonctionne avec Chrome ou Edge, pas sur iPhone ni iPad).'}}
+$('mStart').onclick=()=>{learn='start';$('mTxt').textContent='Appuie sur la touche ou la pédale à assigner…';midi()};
+$('mNext').onclick=()=>{learn='next';$('mTxt').textContent='Appuie sur la touche ou la pédale à assigner…';midi()};
+if(navigator.requestMIDIAccess&&S.midi&&(S.midi.start||S.midi.next))midi();
+
+route();
+}
+</script>
+</body>
+</html>
