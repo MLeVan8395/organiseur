@@ -44,7 +44,8 @@ const APPLIS={
   'drum-pad':{nom:'Drum pad',url:'https://mlevan8395.github.io/drum-pad/'},
   'mini-synthe':{nom:'Mini-synthé',url:'https://mlevan8395.github.io/mini-synthe/'},
   'intonation':{nom:'Intonation',url:'https://mlevan8395.github.io/intonation/'},
-  'je-debute-guitare':{nom:'Je débute la guitare électrique',url:'https://mlevan8395.github.io/je-debute-guitare/'}
+  'je-debute-guitare':{nom:'Je débute la guitare électrique',url:'https://mlevan8395.github.io/je-debute-guitare/'},
+  'vibrato':{nom:'Vibrato',url:'https://mlevan8395.github.io/vibrato/'}
 };
 
 const CATALOGUE=[
@@ -170,8 +171,8 @@ const CATALOGUE=[
 {id:'g-vibrato',i:['guitare'],c:[2,3],d:'technique',t:'Un vibrato à largeur contrôlée',
  w:"Le vibrato fait chanter une note tenue. Il doit être choisi (sa largeur, sa vitesse) et rester régulier jusqu'à la fin de la note.",
  j:"Tes fins de phrase chantent au lieu de vaciller, comme chez les guitaristes que tu admires.",
- e:["Corde de Sol, une oscillation par temps à 60 : quart de ton, demi-ton, ton, puis retour au quart de ton.","Au clic tu es en haut ; tu passes par la note juste sans t'y arrêter.","Même largeur sur la corde de Si, en bas puis en haut du manche.","Deux, puis quatre oscillations par temps."],
- m:{k:'tempo',de:60,a:80},n:6},
+ e:["Dans l'appli Vibrato, écoute le modèle du niveau puis fais un essai au micro.","Corde de Sol : quart de ton, demi-ton, ton, puis retour au quart de ton (niveau 4).","Au clic tu es en haut ; tu reviens à la note juste sans t'y arrêter.","Même largeur sur la corde de Si, en bas puis en haut du manche.","Deux, puis quatre oscillations par temps."],
+ m:{k:'tempo',de:60,a:80},o:'vibrato',n:6},
 {id:'g-bends',i:['guitare'],c:[2,3],d:'technique',t:'Des bends justes',
  w:"Un bend faux s'entend tout de suite. Il faut entendre la note d'arrivée avant de tirer la corde.",
  j:"Tes bends de blues arrivent pile sur la note, et le relâché retombe juste.",
@@ -231,6 +232,11 @@ const CATALOGUE=[
  j:"Ton chant colle au groove, et le groupe peut se caler sur toi.",
  e:["Parle le texte en rythme sur le métronome, sans chanter.","Repère les syllabes qui tombent sur les temps et celles en contretemps.","Chante sur une seule note en gardant ce rythme.","Chante la mélodie avec le rythme de batterie."],
  m:{k:'tempo',de:60,a:100},o:'groovebox',n:5},
+{id:'c-vibrato',i:['chant'],c:[2,3],d:'technique',t:'Un vibrato vocal régulier et centré',
+ w:"Un vibrato vocal oscille de part et d'autre de la note. L'oreille entend son centre : s'il est déséquilibré ou irrégulier, la note paraît fausse ou tremblée.",
+ j:"Tes notes tenues et tes fins de phrase vibrent naturellement, justes, sans chevroter.",
+ e:["Dans l'appli Vibrato (Chant), écoute le modèle lent et fais un essai au micro.","Travaille le centrage : le milieu de l'oscillation doit tomber sur la note.","Augmente le débit jusqu'à 4 oscillations par temps (environ 5 par seconde).","Travaille le vibrato retardé : son droit, puis vibrato."],
+ m:{k:'tempo',de:60,a:75},o:'vibrato',n:5},
 {id:'c-choeurs',i:['chant'],c:[2,3],d:'groupe',t:'Tenir une voix de chœur',
  w:"Chanter une harmonie pendant que quelqu'un chante la mélodie demande une oreille intérieure solide.",
  j:"Tu tiens ta voix de chœur juste pendant le refrain, sans glisser vers la mélodie.",
